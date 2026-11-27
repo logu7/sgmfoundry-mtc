@@ -21,12 +21,20 @@ export const issuerSchema = z.object({
   worksAddress: z.string().default(""),
   isNo: z.string().default("IS 210:2009"),
   cmlNo: z.string().default(""), // BIS Certification Marks Licence No. CM/L
+  // Certification body shown in the header box. BIS licence is not held yet,
+  // so the default is the ISO 9001 certificate; switch certMode to "BIS" and
+  // fill cmlNo once the licence arrives.
+  certMode: z.enum(["ISO", "BIS"]).default("ISO"),
+  isoBody: z.string().default("ISO 9001:2015"),
+  isoCertNo: z.string().default("99 100 22638"),
+  isoIssuer: z.string().default("TÜV SÜD"),
 });
 export type Issuer = z.infer<typeof issuerSchema>;
 
 /* ---------- certificate header ---------- */
 
 export const headerSchema = z.object({
+  titleLine: z.string().default("MATERIAL TEST CERTIFICATE AS PER IS 210-3.1"),
   tcNo: z.string().default(""),
   dated: z.string().default(""),
   toMs: z.string().default(""), // customer name
@@ -101,8 +109,10 @@ export const footerSchema = z.object({
   complianceStatement: z.string().default(""),
   preparedByName: z.string().default(""), // EXTRA
   preparedByDate: z.string().default(""), // EXTRA
+  preparedSignature: z.boolean().default(true), // stamp Prem's signature image
   approvedByName: z.string().default(""), // EXTRA
   approvedByDate: z.string().default(""), // EXTRA
+  approvedSignature: z.boolean().default(true), // stamp Viswanathan's signature image
 });
 export type Footer = z.infer<typeof footerSchema>;
 

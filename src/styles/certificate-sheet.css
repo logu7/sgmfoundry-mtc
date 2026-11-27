@@ -369,6 +369,18 @@
   font-size: 8.4pt;
   line-height: 1.35;
   text-align: center;
+  position: relative;
+}
+
+.mtc-sign-img {
+  position: absolute;
+  bottom: calc(100% + 0.4mm);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 10mm;
+  max-width: 40mm;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .mtc-sign-role {

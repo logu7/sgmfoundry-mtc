@@ -88,12 +88,15 @@ export function CertificateEditor({
                 ...base.data.header,
                 tcNo,
                 dated: base.data.header.dated || formatDate(todayISO()),
+                partDescription:
+                  base.data.header.partDescription || s.defaults.partDescription,
               },
               footer: {
                 ...base.data.footer,
                 preparedByName: base.data.footer.preparedByName || s.defaults.preparedByName,
                 approvedByName: base.data.footer.approvedByName || s.defaults.approvedByName,
                 preparedByDate: base.data.footer.preparedByDate || formatDate(todayISO()),
+                approvedByDate: base.data.footer.approvedByDate || formatDate(todayISO()),
                 complianceStatement:
                   base.data.footer.complianceStatement || s.defaults.complianceStatement,
               },

@@ -105,16 +105,28 @@ export function CertificateSheet({
             ) : null}
           </div>
           <div className="mtc-isi">
-            <div className="mtc-isi-title">ISI Mark</div>
-            <div>With IS No. {issuer.isNo || dash}</div>
-            <div>and CM/L no. {issuer.cmlNo || "\u00a0".repeat(10)}</div>
+            {issuer.certMode === "BIS" ? (
+              <>
+                <div className="mtc-isi-title">ISI Mark</div>
+                <div>With IS No. {issuer.isNo || dash}</div>
+                <div>and CM/L no. {issuer.cmlNo || "\u00a0".repeat(10)}</div>
+              </>
+            ) : (
+              <>
+                <div className="mtc-isi-title">{issuer.isoBody || "ISO 9001:2015"}</div>
+                <div>Cert. No. {issuer.isoCertNo || "\u00a0".repeat(10)}</div>
+                <div>{issuer.isoIssuer || dash}</div>
+              </>
+            )}
           </div>
         </div>
 
         {/* ---------------- title ---------------- */}
         <div className="mtc-title">
-          <div className="mtc-title-main">Test Certificate for Grey Iron Castings</div>
-          <div className="mtc-title-sub">According to {issuer.isNo || "IS 210:2009"}</div>
+          <div className="mtc-title-main">
+            {header.titleLine || "MATERIAL TEST CERTIFICATE AS PER IS 210-3.1"}
+          </div>
+          <div className="mtc-title-sub">Grey Iron Castings — {issuer.isNo || "IS 210:2009"}</div>
           <div className="mtc-tcno">
             <span>TEST CERTIFICATE NO.</span>
             <span className="mtc-tcno-value">{header.tcNo || "\u00a0"}</span>
@@ -146,14 +158,26 @@ export function CertificateSheet({
         </div>
 
         {/* ---------------- certification paragraph ---------------- */}
-        <p className="mtc-cert-para">
-          It is certified that the material described below fully conforms to{" "}
-          {issuer.isNo || "IS 210:2009"} Chemical composition and Physical properties of the
-          product, as tested in accordance with the Scheme of Inspection and Testing contained in
-          the BIS Certification Marks Licence No. CM/L{" "}
-          <span className="mtc-blank mtc-blank-sm">{issuer.cmlNo || "\u00a0"}</span> are as
-          indicated below against each order No.
-        </p>
+        {issuer.certMode === "BIS" ? (
+          <p className="mtc-cert-para">
+            It is certified that the material described below fully conforms to{" "}
+            {issuer.isNo || "IS 210:2009"} Chemical composition and Physical properties of the
+            product, as tested in accordance with the Scheme of Inspection and Testing contained in
+            the BIS Certification Marks Licence No. CM/L{" "}
+            <span className="mtc-blank mtc-blank-sm">{issuer.cmlNo || "\u00a0"}</span> are as
+            indicated below against each order No.
+          </p>
+        ) : (
+          <p className="mtc-cert-para">
+            It is certified that the material described below fully conforms to{" "}
+            {issuer.isNo || "IS 210:2009"} chemical composition and physical properties of the
+            product, as tested in accordance with our Quality Management System certified to{" "}
+            {issuer.isoBody || "ISO 9001:2015"} by {issuer.isoIssuer || "TÜV SÜD"} (Certificate
+            No. <span className="mtc-blank mtc-blank-sm">{issuer.isoCertNo || "\u00a0"}</span>) and
+            the applicable purchase order requirements, and is indicated below against each order
+            No.
+          </p>
+        )}
 
         <p className="mtc-ref">
           (PLEASE REFER TO {issuer.isNo || "IS 210:2009"} FOR DETAILS OF SPECIFICATION
@@ -340,11 +364,17 @@ export function CertificateSheet({
             <div className="mtc-for">For {issuer.companyName || dash}</div>
             <div className="mtc-signs">
               <div className="mtc-sign">
+                {footer.preparedSignature ? (
+                  <img className="mtc-sign-img" src="/signatures/prem.png" alt="" />
+                ) : null}
                 <div className="mtc-sign-role">Prepared By</div>
                 <div>{footer.preparedByName || "\u00a0"}</div>
                 <div>{footer.preparedByDate || "\u00a0"}</div>
               </div>
               <div className="mtc-sign">
+                {footer.approvedSignature ? (
+                  <img className="mtc-sign-img" src="/signatures/viswanathan.png" alt="" />
+                ) : null}
                 <div className="mtc-sign-role">Approved By</div>
                 <div>{footer.approvedByName || "\u00a0"}</div>
                 <div>{footer.approvedByDate || "\u00a0"}</div>

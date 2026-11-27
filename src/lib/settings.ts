@@ -9,6 +9,11 @@ export const DEFAULT_ISSUER: Issuer = {
   worksAddress: "",
   isNo: "IS 210:2009",
   cmlNo: "",
+  // No BIS licence yet — the ISO 9001 certificate (TÜV SÜD) is what prints.
+  certMode: "ISO",
+  isoBody: "ISO 9001:2015",
+  isoCertNo: "99 100 22638",
+  isoIssuer: "TÜV SÜD",
 };
 
 export type Defaults = {
@@ -18,14 +23,17 @@ export type Defaults = {
   preparedByName: string;
   approvedByName: string;
   complianceStatement: string;
+  partDescription: string;
 };
 
 export const DEFAULT_DEFAULTS: Defaults = {
-  grade: "FG 260",
+  grade: "FG 220",
   conditionOfDelivery: "As cast",
   tolerances: "IS 210:2009",
-  preparedByName: "",
-  approvedByName: "",
+  preparedByName: "Prem",
+  approvedByName: "Viswanathan",
+  // Generic item name — customer part names (PULLEY etc.) are not printed.
+  partDescription: "Cast Iron",
   complianceStatement:
     "We further certify that the castings supplied against the above order have been inspected and found acceptable as per the applicable drawing and purchase order requirements.",
 };

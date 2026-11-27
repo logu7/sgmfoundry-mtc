@@ -1,8 +1,8 @@
 # SGM Foundry — Material Test Certificates
 
-MTC generator for Sri Gnanamurugan Foundry, following the **BIS Annexure-I** format
-for *Test Certificate for Grey Iron Castings* (IS 210:2009, Para 4 of the Scheme of
-Inspection and Testing).
+MTC generator for Sri Gnanamurugan Foundry, laid out as **MATERIAL TEST CERTIFICATE
+AS PER IS 210-3.1** for grey iron castings (IS 210:2009), certified against the
+foundry's ISO 9001:2015 quality system until a BIS licence is obtained.
 
 Live at **https://mtc.sgmfoundry.com** — one shared cloud database, one A4
 landscape sheet per certificate.
@@ -34,6 +34,9 @@ Browser (Next.js static export)  ──►  Cloudflare Worker "sgm-mtc"
 | Remembers customers | Type 3 letters of a customer name → suggestions from the shared database; picking one fills address, GSTIN and contact. Retyping an exact past name and tabbing out does the same. |
 | Certificate number rolls | `SGM/26-27/001`, per financial year (April–March), derived from the numbers already stored. Hand edits stop the auto-follow; a duplicate number is rejected by a unique index. |
 | Sign-in | Shared password, server-verified. Every API route checks the session cookie. |
+| Certification block | Prints **ISO 9001:2015, TÜV SÜD, Cert. No. 99 100 22638** in the header box and in the certification paragraph. Switch *certMode* to BIS and enter the CM/L number once the ISI licence is granted. |
+| Signatures | Default **Prem** (Prepared By) and **Viswanathan** (Approved By) signature images are stamped above the signature lines; each can be switched off per certificate. |
+| Item name | Part description defaults to **Cast Iron** — customer part names (PULLEY etc.) are not printed. |
 | Extras kept | Invoice/part details, chemical Table A, microstructure Table B, attestation, Prepared/Approved blocks, Wagon/Truck No., search, duplicate, backup/restore, settings. |
 
 ## Layout notes

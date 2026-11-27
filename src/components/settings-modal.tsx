@@ -59,7 +59,26 @@ export function SettingsModal({
             <Input label="Second address line (works)" value={issuer.worksAddress} onChange={(v) => setIssuer({ ...issuer, worksAddress: v })} />
             <div className="grid grid-cols-2 gap-3">
               <Input label="IS No." value={issuer.isNo} onChange={(v) => setIssuer({ ...issuer, isNo: v })} />
-              <Input label="CM/L licence no." value={issuer.cmlNo} onChange={(v) => setIssuer({ ...issuer, cmlNo: v })} />
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-slate-500">Certification printed</span>
+                <select
+                  value={issuer.certMode}
+                  onChange={(e) => setIssuer({ ...issuer, certMode: e.target.value as "ISO" | "BIS" })}
+                  className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm outline-none focus:border-slate-500"
+                >
+                  <option value="ISO">ISO 9001 (no BIS yet)</option>
+                  <option value="BIS">BIS / CM-L licence</option>
+                </select>
+              </label>
+              {issuer.certMode === "ISO" ? (
+                <>
+                  <Input label="ISO standard" value={issuer.isoBody} onChange={(v) => setIssuer({ ...issuer, isoBody: v })} />
+                  <Input label="ISO certificate no." value={issuer.isoCertNo} onChange={(v) => setIssuer({ ...issuer, isoCertNo: v })} />
+                  <Input label="Certification body" value={issuer.isoIssuer} onChange={(v) => setIssuer({ ...issuer, isoIssuer: v })} />
+                </>
+              ) : (
+                <Input label="CM/L licence no." value={issuer.cmlNo} onChange={(v) => setIssuer({ ...issuer, cmlNo: v })} />
+              )}
             </div>
           </section>
 
@@ -98,6 +117,7 @@ export function SettingsModal({
               <Input label="Default grade" value={defaults.grade} onChange={(v) => setDefaults({ ...defaults, grade: v })} />
               <Input label="Default condition of delivery" value={defaults.conditionOfDelivery} onChange={(v) => setDefaults({ ...defaults, conditionOfDelivery: v })} />
               <Input label="Default tolerances" value={defaults.tolerances} onChange={(v) => setDefaults({ ...defaults, tolerances: v })} />
+              <Input label="Default part description" value={defaults.partDescription} onChange={(v) => setDefaults({ ...defaults, partDescription: v })} />
               <Input label="Prepared by" value={defaults.preparedByName} onChange={(v) => setDefaults({ ...defaults, preparedByName: v })} />
               <Input label="Approved by" value={defaults.approvedByName} onChange={(v) => setDefaults({ ...defaults, approvedByName: v })} />
             </div>

@@ -103,6 +103,13 @@ export function CertificateForm({
             placeholder="DD.MM.YYYY"
             mono
           />
+          <Field
+            label="Certificate title line"
+            value={data.header.titleLine}
+            onChange={(v) => setHeader({ titleLine: v })}
+            className="col-span-2"
+            placeholder="MATERIAL TEST CERTIFICATE AS PER IS 210-3.1"
+          />
           <div className="col-span-2">
             <CustomerInput
               value={data.header.toMs}
@@ -280,17 +287,62 @@ export function CertificateForm({
           <Field label="Prepared By — Date" value={data.footer.preparedByDate} onChange={(v) => setFooter({ preparedByDate: v })} mono />
           <Field label="Approved By — Name" value={data.footer.approvedByName} onChange={(v) => setFooter({ approvedByName: v })} />
           <Field label="Approved By — Date" value={data.footer.approvedByDate} onChange={(v) => setFooter({ approvedByDate: v })} mono />
+          <div className="col-span-2 flex flex-wrap gap-5 pt-1">
+            <label className="flex items-center gap-2 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={data.footer.preparedSignature}
+                onChange={(e) => setFooter({ preparedSignature: e.target.checked })}
+                className="h-3.5 w-3.5"
+              />
+              Print Prem&apos;s signature (Prepared By)
+            </label>
+            <label className="flex items-center gap-2 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={data.footer.approvedSignature}
+                onChange={(e) => setFooter({ approvedSignature: e.target.checked })}
+                className="h-3.5 w-3.5"
+              />
+              Print Viswanathan&apos;s signature (Approved By)
+            </label>
+          </div>
         </div>
       </Section>
 
-      <Section title="Issuer & BIS licence">
+      <Section title="Issuer & certification">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Company Name" value={data.issuer.companyName} onChange={(v) => setIssuer({ companyName: v })} className="col-span-2" />
           <Field label="Registered / Works Address" value={data.issuer.registeredAddress} onChange={(v) => setIssuer({ registeredAddress: v })} as="textarea" className="col-span-2" />
           <Field label="Second address line (works)" value={data.issuer.worksAddress} onChange={(v) => setIssuer({ worksAddress: v })} className="col-span-2" />
           <Field label="IS No." value={data.issuer.isNo} onChange={(v) => setIssuer({ isNo: v })} mono />
-          <Field label="CM/L Licence No." value={data.issuer.cmlNo} onChange={(v) => setIssuer({ cmlNo: v })} mono />
+
+          <label className="block">
+            <span className="block text-xs font-medium text-slate-500 mb-1">Certificate printed against</span>
+            <select
+              value={data.issuer.certMode}
+              onChange={(e) => setIssuer({ certMode: e.target.value as "ISO" | "BIS" })}
+              className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500"
+            >
+              <option value="ISO">ISO 9001 (no BIS licence yet)</option>
+              <option value="BIS">BIS ISI mark / CM-L licence</option>
+            </select>
+          </label>
+
+          {data.issuer.certMode === "ISO" ? (
+            <>
+              <Field label="ISO standard" value={data.issuer.isoBody} onChange={(v) => setIssuer({ isoBody: v })} />
+              <Field label="ISO certificate no." value={data.issuer.isoCertNo} onChange={(v) => setIssuer({ isoCertNo: v })} mono />
+              <Field label="Certification body" value={data.issuer.isoIssuer} onChange={(v) => setIssuer({ isoIssuer: v })} className="col-span-2" />
+            </>
+          ) : (
+            <Field label="CM/L Licence No." value={data.issuer.cmlNo} onChange={(v) => setIssuer({ cmlNo: v })} mono className="col-span-2" />
+          )}
         </div>
+        <p className="mt-2 text-[11px] text-slate-400">
+          ISO mode prints the ISO 9001 certificate number in the header box and the certification
+          paragraph. Switch to BIS and enter the CM/L number once the ISI licence is granted.
+        </p>
       </Section>
 
       <datalist id="grade-options">
