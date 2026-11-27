@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { setMeta } from "@/lib/db";
 import { DEFAULT_DEFAULTS, DEFAULT_ISSUER, type Defaults, type Settings } from "@/lib/settings";
-import { DEFAULT_NUMBERING } from "@/lib/certificate-number";
+import { DEFAULT_NUMBERING, formatCertificateNo, normalizeNumbering } from "@/lib/certificate-number";
 
 export function SettingsModal({
   settings,
@@ -15,7 +15,7 @@ export function SettingsModal({
   onSaved: (s: Settings) => void;
 }) {
   const [issuer, setIssuer] = useState(settings.issuer ?? DEFAULT_ISSUER);
-  const [numbering, setNumbering] = useState(settings.numbering ?? DEFAULT_NUMBERING);
+  const [numbering, setNumbering] = useState(normalizeNumbering(settings.numbering));
   const [defaults, setDefaults] = useState<Defaults>(settings.defaults ?? DEFAULT_DEFAULTS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,26 +86,35 @@ export function SettingsModal({
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Certificate numbering
             </h3>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-4 gap-3">
               <Input label="Prefix" value={numbering.prefix} onChange={(v) => setNumbering({ ...numbering, prefix: v.toUpperCase() })} />
+              <Input label="Separator" value={numbering.separator} onChange={(v) => setNumbering({ ...numbering, separator: v || "-" })} />
               <Input
                 label="Digits"
                 value={String(numbering.pad)}
-                onChange={(v) => setNumbering({ ...numbering, pad: Math.min(6, Math.max(2, Number(v) || 3)) })}
+                onChange={(v) => setNumbering({ ...numbering, pad: Math.min(6, Math.max(2, Number(v) || 4)) })}
               />
               <Input
-                label="Start at"
+                label="Next number"
                 value={String(numbering.start)}
                 onChange={(v) => setNumbering({ ...numbering, start: Math.max(1, Number(v) || 1) })}
               />
             </div>
+            <label className="flex items-center gap-2 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={numbering.resetFY}
+                onChange={(e) => setNumbering({ ...numbering, resetFY: e.target.checked })}
+                className="h-3.5 w-3.5"
+              />
+              Restart every April with a financial year (SGM/26-27/001)
+            </label>
             <p className="text-[11px] text-slate-500">
-              Format:{" "}
-              <span className="font-mono">
-                {numbering.prefix}/26-27/{String(numbering.start).padStart(numbering.pad, "0")}
+              Next certificate:{" "}
+              <span className="font-mono font-semibold">
+                {formatCertificateNo(numbering, numbering.start, new Date().toISOString())}
               </span>
-              . The financial year runs April–March and the counter restarts at the start value each
-              April.
+              . The counter follows the highest number already saved, so it never reuses one.
             </p>
           </section>
 

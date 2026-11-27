@@ -32,7 +32,7 @@ Browser (Next.js static export)  ──►  Cloudflare Worker "sgm-mtc"
 | Fits one A4 sheet when printed | Fixed 297 × 210 mm sheet; content is measured after every edit and scaled down (never up) only if it would overflow. The editor shows the live fit (`fits 1 sheet` / `auto-fit 87%`). |
 | Cloud storage | Certificates, customers and settings are rows in D1. Saving is a `POST /api/certificates`; the list is a `GET`. |
 | Remembers customers | Type 3 letters of a customer name → suggestions from the shared database; picking one fills address, GSTIN and contact. Retyping an exact past name and tabbing out does the same. |
-| Certificate number rolls | `SGM/26-27/001`, per financial year (April–March), derived from the numbers already stored. Hand edits stop the auto-follow; a duplicate number is rejected by a unique index. |
+| Certificate number rolls | `SGMF/NE-1838` onwards, continuing the old series (last issued: `SGMF/NE-1837`); the counter follows the highest number saved, so it never repeats. A financial-year mode (`SGM/26-27/001`, resets each April) is one checkbox away. Hand edits stop the auto-follow; a duplicate number is rejected by a unique index. |
 | Sign-in | Shared password, server-verified. Every API route checks the session cookie. |
 | Certification block | Prints **ISO 9001:2015, TÜV SÜD, Cert. No. 99 100 22638** in the header box and in the certification paragraph. Switch *certMode* to BIS and enter the CM/L number once the ISI licence is granted. |
 | Signatures | Default **Prem** (Prepared By) and **Viswanathan** (Approved By) signature images are stamped above the signature lines; each can be switched off per certificate. |

@@ -39,6 +39,11 @@ const browser = await chromium.launch({
 
 const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
 const page = await context.newPage();
+// The print route opens the browser dialog itself; suppress it so headless
+// Chrome can produce the PDF for measuring.
+await page.addInitScript(() => {
+  window.print = () => {};
+});
 page.on("pageerror", (e) => console.log("  [pageerror]", e.message));
 
 async function fillLabel(text, value, tag = "input") {
@@ -67,7 +72,8 @@ await page.goto(`${BASE}/certificates/new/`, { waitUntil: "networkidle" });
 await page.waitForSelector(".mtc-sheet");
 
 const firstNo = await page.locator('label:has-text("Test Certificate No.") input').first().inputValue();
-check("first certificate number is PREFIX/<FY>/001", /^SGM\/\d{2}-\d{2}\/001$/.test(firstNo), firstNo);
+const firstSeq = Number((firstNo.match(/^SGMF\/NE-(\d+)$/) ?? [])[1] ?? 0);
+check("first certificate continues the SGMF/NE series", firstSeq >= 1838, firstNo);
 
 await fillLabel("To M/s (customer)", "Sri Balaji Castings Pvt Ltd");
 await fillLabel("Customer Address", "14/A, SIDCO Industrial Estate, Coimbatore - 641021", "textarea");
@@ -108,7 +114,8 @@ check(
 await page.goto(`${BASE}/certificates/new/`, { waitUntil: "networkidle" });
 await page.waitForSelector(".mtc-sheet");
 const secondNo = await page.locator('label:has-text("Test Certificate No.") input').first().inputValue();
-check("number rolls on the next certificate", secondNo === firstNo.replace(/001$/, "002"), `${firstNo} -> ${secondNo}`);
+const secondSeq = Number((secondNo.match(/^SGMF\/NE-(\d+)$/) ?? [])[1] ?? 0);
+check("number rolls on the next certificate", secondSeq === firstSeq + 1, `${firstNo} -> ${secondNo}`);
 
 const custInput = page.locator('label:has-text("To M/s (customer)") input').first();
 await custInput.click();
@@ -128,7 +135,11 @@ const apiCerts = await page.evaluate(async () => {
   const res = await fetch("/api/certificates");
   return res.json();
 });
-check("both certificates are in D1", apiCerts.certificates?.length === 2, `${apiCerts.certificates?.length} records`);
+check(
+  "both certificates are stored in D1",
+  [firstNo, secondNo].every((no) => apiCerts.certificates?.some((c) => c.certificate_no === no)),
+  `${apiCerts.certificates?.length} records`
+);
 
 const printable = apiCerts.certificates
   .slice()

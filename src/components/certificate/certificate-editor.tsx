@@ -15,7 +15,7 @@ import {
   type Customer,
   type StoredCertificate,
 } from "@/lib/db";
-import { formatDate, nextCertificateNo, todayISO } from "@/lib/certificate-number";
+import { formatDate, nextCertificateNo, normalizeNumbering, todayISO } from "@/lib/certificate-number";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
 import type { CertificateData } from "@/lib/certificate-schema";
 import { CertificateForm } from "./certificate-form";
@@ -54,7 +54,7 @@ export function CertificateEditor({
           listCustomers(),
         ]);
         if (cancelled) return;
-        const s: Settings = { issuer, numbering, defaults };
+        const s: Settings = { issuer, numbering: normalizeNumbering(numbering), defaults };
         setSettings(s);
         setCustomers(custs);
         setExistingNos(stored.map((c) => c.certificate_no).filter(Boolean));

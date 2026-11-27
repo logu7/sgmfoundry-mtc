@@ -94,7 +94,7 @@ export function CertificateForm({
             value={data.header.tcNo}
             onChange={(v) => setHeader({ tcNo: v })}
             mono
-            placeholder="SGM/26-27/001"
+            placeholder="SGMF/NE-1838"
           />
           <Field
             label="Dated"

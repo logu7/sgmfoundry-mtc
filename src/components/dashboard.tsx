@@ -18,7 +18,7 @@ import {
   type Customer,
   type StoredCertificate,
 } from "@/lib/db";
-import { formatDate, nextCertificateNo, todayISO } from "@/lib/certificate-number";
+import { formatDate, nextCertificateNo, normalizeNumbering, todayISO } from "@/lib/certificate-number";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
 import { SettingsModal } from "./settings-modal";
 
@@ -44,7 +44,7 @@ export function Dashboard() {
       ]);
       setCerts(c);
       setCustomers(cu);
-      setSettings({ issuer, numbering, defaults });
+      setSettings({ issuer, numbering: normalizeNumbering(numbering), defaults });
       setError(null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not load certificates.");

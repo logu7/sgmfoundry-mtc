@@ -1,19 +1,40 @@
 /**
  * Certificate numbering.
  *
- * Format: <PREFIX>/<FY>/<SEQ>  e.g. SGM/26-27/001
- * The financial year runs 1 April – 31 March and the sequence restarts at 001
- * when a new FY begins. Numbers are derived from the certificates already
- * stored, so the roll survives reloads, restores from backup, and edits.
+ * Default is the foundry's running series: SGMF/NE-1838, SGMF/NE-1839, …
+ * continuing from the last number issued on the old system (SGMF/NE-1837).
+ *
+ * A financial-year mode (SGM/26-27/001, resetting each April) is still
+ * supported: set resetFY in Settings and the string gains the FY segment.
+ *
+ * Numbers are derived from the certificates already stored, so the roll
+ * survives reloads, restores from backup, and edits.
  */
 
 export type Numbering = {
-  prefix: string;
-  pad: number;
-  start: number;
+  prefix: string; // "SGMF/NE"
+  separator: string; // "-"
+  pad: number; // 4
+  start: number; // next number when nothing is stored yet
+  resetFY: boolean; // append /FY/ and restart each April
 };
 
-export const DEFAULT_NUMBERING: Numbering = { prefix: "SGM", pad: 3, start: 1 };
+export const DEFAULT_NUMBERING: Numbering = {
+  prefix: "SGMF/NE",
+  separator: "-",
+  pad: 4,
+  start: 1838, // last issued on the old system: SGMF/NE-1837
+  resetFY: false,
+};
+
+/** Tolerates the older {prefix,pad,start} shape by falling back to defaults. */
+export function normalizeNumbering(value: unknown): Numbering {
+  const v = value as Partial<Numbering> | undefined;
+  if (!v || typeof v.separator !== "string" || typeof v.resetFY !== "boolean") {
+    return { ...DEFAULT_NUMBERING };
+  }
+  return { ...DEFAULT_NUMBERING, ...v };
+}
 
 export function financialYear(dateISO: string | Date): string {
   const d = typeof dateISO === "string" ? parseISO(dateISO) : dateISO;
@@ -34,14 +55,26 @@ function pad2(n: number) {
   return String(n).padStart(2, "0");
 }
 
-export function formatCertificateNo(prefix: string, fy: string, seq: number, pad = 3): string {
-  return `${prefix}/${fy}/${String(seq).padStart(pad, "0")}`;
+export function formatCertificateNo(numbering: Numbering, seq: number, dateISO: string): string {
+  const body = String(seq).padStart(numbering.pad, "0");
+  if (numbering.resetFY) {
+    return `${numbering.prefix}/${financialYear(dateISO)}/${body}`;
+  }
+  return `${numbering.prefix}${numbering.separator}${body}`;
 }
 
-/** Highest sequence used in the given FY for the given prefix. */
-export function highestSequence(existing: string[], prefix: string, fy: string): number {
-  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`^${escaped}/${fy.replace("-", "\\-")}/(\\d+)$`, "i");
+function escapeRe(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Highest sequence already used, for the active numbering mode. */
+export function highestSequence(existing: string[], numbering: Numbering, dateISO: string): number {
+  const prefix = escapeRe(numbering.prefix);
+  const re = numbering.resetFY
+    ? new RegExp(`^${prefix}/${escapeRe(financialYear(dateISO))}/(\\d+)$`, "i")
+    : // tolerate "-", "/" or a space before the number: SGMF/NE-1837
+      new RegExp(`^${prefix}\\s*[-/]?\\s*(\\d+)$`, "i");
+
   let max = 0;
   for (const no of existing) {
     const m = re.exec((no ?? "").trim());
@@ -57,20 +90,19 @@ export function nextCertificateNo(
   dateISO: string,
   numbering: Numbering = DEFAULT_NUMBERING
 ): string {
-  const fy = financialYear(dateISO);
-  const max = highestSequence(existing, numbering.prefix, fy);
-  const seq = Math.max(max + 1, numbering.start);
-  return formatCertificateNo(numbering.prefix, fy, seq, numbering.pad);
+  const cfg = normalizeNumbering(numbering);
+  const max = highestSequence(existing, cfg, dateISO);
+  const seq = Math.max(max + 1, cfg.start);
+  return formatCertificateNo(cfg, seq, dateISO);
 }
 
-/** True when `no` already exists (case/space-insensitive). */
-export function isDuplicateNo(existing: string[], no: string, ignoreIdValue?: string): boolean {
+export function isDuplicateNo(existing: string[], no: string): boolean {
   const target = (no ?? "").trim().toLowerCase();
   if (!target) return false;
-  return existing.some((v) => v.trim().toLowerCase() === target && v !== ignoreIdValue);
+  return existing.some((v) => v.trim().toLowerCase() === target);
 }
 
-/** dd.mm.yyyy — BIS certificates are dated like this. */
+/** dd.mm.yyyy — the certificates are dated like this. */
 export function formatDate(iso: string | Date): string {
   const d = typeof iso === "string" ? parseISO(iso) : iso;
   if (Number.isNaN(d.getTime())) return "";

@@ -94,7 +94,7 @@
 
 .mtc-title {
   text-align: center;
-  margin-top: 5mm;
+  margin-top: 3.8mm;
   line-height: 1.24;
 }
 
@@ -133,7 +133,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10mm;
-  margin-top: 4.5mm;
+  margin-top: 3.6mm;
   font-size: 10pt;
 }
 
@@ -179,7 +179,7 @@
 .mtc-metastrip {
   display: flex;
   gap: 8mm;
-  margin-top: 2.4mm;
+  margin-top: 2mm;
   padding: 1.1mm 0;
   border-top: 0.5pt solid #000;
   border-bottom: 0.5pt solid #000;
@@ -204,7 +204,7 @@
 /* ---------------- certification paragraph ---------------- */
 
 .mtc-cert-para {
-  margin-top: 3.4mm;
+  margin-top: 2.8mm;
   font-size: 9.4pt;
   line-height: 1.4;
   text-align: justify;
@@ -227,7 +227,7 @@
 /* ---------------- results table ---------------- */
 
 .mtc-ref {
-  margin-top: 3.4mm;
+  margin-top: 2.6mm;
   text-align: center;
   font-size: 9.2pt;
   font-weight: 600;
@@ -297,7 +297,7 @@
   display: grid;
   grid-template-columns: 1.62fr 1fr;
   gap: 3mm;
-  margin-top: 3.2mm;
+  margin-top: 2.6mm;
 }
 
 .mtc-mini-title {
@@ -351,7 +351,7 @@
 /* ---------------- attestation + sign-off ---------------- */
 
 .mtc-attest {
-  margin-top: 2.8mm;
+  margin-top: 2.2mm;
   font-size: 8.8pt;
   font-style: italic;
   line-height: 1.35;
@@ -363,7 +363,7 @@
   grid-template-columns: 1fr auto;
   align-items: end;
   gap: 8mm;
-  margin-top: 4mm;
+  margin-top: 3.2mm;
 }
 
 .mtc-despatch {
