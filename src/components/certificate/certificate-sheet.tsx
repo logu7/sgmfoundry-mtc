@@ -1,5 +1,8 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- the sheet must use plain <img>:
+   next/image rewrites the src and adds wrappers that break print/PDF fidelity. */
+
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { CertificateData } from "@/lib/certificate-schema";
 
