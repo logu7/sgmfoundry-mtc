@@ -28,6 +28,7 @@ await page.waitForSelector(".mtc-sheet");
 
 const part = await page.locator('label:has-text("Part Description") input').first().inputValue();
 check("part description defaults to Cast Iron", part === "Cast Iron", part);
+check("sheet prints the part name", (await page.locator(".mtc-metastrip").innerText()).includes("Cast Iron"), await page.locator(".mtc-metastrip").innerText());
 
 await page.locator('label:has-text("To M/s (customer)") input').fill("NABHITHA ENGINEERING PVT LTD");
 await page.locator('label:has-text("Customer Address") textarea').fill("NO-15 & 16, Unnamed Road, Alivelu Mangamma Poultry Farm, Telangana-501510");

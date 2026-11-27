@@ -160,6 +160,19 @@ export function CertificateSheet({
           </div>
         </div>
 
+        {/* ---------------- invoice / part details ---------------- */}
+        <div className="mtc-metastrip">
+          <span>
+            <span className="k">Invoice No.</span> {header.invoiceNo || "\u00a0"}
+          </span>
+          <span>
+            <span className="k">Part No.</span> {header.partNo || "\u00a0"}
+          </span>
+          <span className="grow">
+            <span className="k">Part Name</span> {header.partDescription || "\u00a0"}
+          </span>
+        </div>
+
         {/* ---------------- certification paragraph ---------------- */}
         {issuer.certMode === "BIS" ? (
           <p className="mtc-cert-para">
